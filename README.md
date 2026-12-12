@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GTA at Home
 
-## Getting Started
+Chores as video-game missions. Every chore becomes a mission with a brief, a difficulty, a reward and a recurrence. The whole UI is skinned by a swappable **theme** that borrows the *aesthetic* of a game: palette, type, HUD layout, the mission-complete flourish, sound cues and flavour copy.
 
-First, run the development server:
+Themes are original homages. No ripped assets, logos or trademarks.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Themes in v1
+
+| id | name | vibe |
+|---|---|---|
+| `gta` | Los Santos | black / white / gold, "MISSION PASSED!", cash counter, wanted stars for streaks |
+| `arkham` | Gotham Protocol | navy, detective-vision cyan, WayneTech panels, scanlines, "CASE CLOSED" |
+
+Switch live from **Settings**. Nothing reloads.
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind v4 · Zustand persisted to IndexedDB · Motion · Web Audio (synthesised cues, no audio files) · installable PWA with a hand-rolled service worker · Vitest.
+
+Single user, local only. There is no backend and no account. Export / import a JSON save file from Settings to move between devices.
+
+## Run it
+
+```sh
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm test       # scheduler, rewards and theme-contract tests
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Add a theme
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `lib/themes/gta/` to `lib/themes/<id>/`.
+2. Fill in `tokens` (CSS variables), `copy` (nouns, rank names, brief templates with `{chore}`, headlines), `sounds` (three Web Audio cues) and a `MissionBanner` component. `Background` is optional.
+3. Add a `.theme-font-<id>` block in `app/globals.css` and load the fonts in `app/layout.tsx`.
+4. Register it in `lib/themes/registry.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The theme-contract test in `tests/themes.test.ts` will tell you if a token or template is missing.
 
-## Learn More
+## How rewards work
 
-To learn more about Next.js, take a look at the following resources:
+- XP by difficulty: easy 10, medium 25, hard 50, boss 100.
+- Streak bonus: +10% per consecutive day with at least one completion, capped at 2×.
+- Level = `floor(sqrt(xp / 50)) + 1`. Rank names come from the active theme.
+- Missing a scheduled day shows the mission as "failed" in the theme's voice. No XP is lost.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
